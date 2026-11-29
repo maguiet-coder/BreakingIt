@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#021A1E">
+<title>Breakin' It!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#021A1E; --bg2:#053A40; --bg3:#07484F;
+  --turq:#2DD4BF; --turq-soft:#8FF3E2; --turq-deep:#14857A;
+  --glass:rgba(255,255,255,.055); --glass-strong:rgba(255,255,255,.1);
+  --line:rgba(143,243,226,.16);
+  --text:#EEFBF9; --dim:#8FBDB8; --warn:#FFB3A8;
+  color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; min-height:100%; overflow-x:hidden; color:var(--text); font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  background:radial-gradient(120% 80% at 50% -10%, var(--bg3) 0%, var(--bg2) 35%, var(--bg1) 75%) fixed;}
+#particles{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.view{position:relative; z-index:1; display:none; min-height:100vh; width:100%; flex-direction:column;
+  opacity:0; transform:translateY(16px); transition:opacity .38s ease, transform .38s cubic-bezier(.2,.8,.2,1)}
+.view.active{display:flex}
+.view.view-show{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){.view{transition:none; transform:none}*{animation:none!important}}
+
+/* splash */
+#view-splash{align-items:center; justify-content:center; text-align:center; padding:28px 24px 36px; gap:24px; position:relative}
+#view-splash::before{content:""; position:absolute; width:min(80vw,360px); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle,rgba(45,212,191,.22),transparent 70%); z-index:-1; animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+.logo{font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:clamp(2.6rem,12vw,4.2rem); line-height:1.02;
+  color:var(--turq-soft); text-shadow:0 0 34px rgba(45,212,191,.4); margin:0;
+  transform:scale(.4); opacity:0; animation:punch .75s cubic-bezier(.2,1.4,.4,1) .15s forwards}
+.logo .bang{font-style:normal; font-weight:800; color:var(--text)}
+@keyframes punch{0%{transform:scale(.4) rotate(-6deg);opacity:0}60%{transform:scale(1.1) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.tagline{color:var(--dim); max-width:320px; margin:0; opacity:0; animation:fadein .6s ease .7s forwards}
+.fine{color:var(--dim); font-size:.78rem; line-height:1.4; max-width:320px; margin:0; opacity:.85}
+@keyframes fadein{to{opacity:1}}
+@keyframes sec-in{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+h1.title2{font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:1.9rem; line-height:1.1; margin:6px 0 2px; color:var(--turq-soft)}
+.section-title{font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:1.45rem; color:var(--turq-soft); margin:0}
+.greet{font-size:.85rem; color:var(--dim); font-weight:700; text-transform:capitalize; margin:0}
+.sub{color:var(--dim); margin:0; font-size:.95rem; line-height:1.45}
+.gl{font-weight:700; font-size:.92rem; color:var(--dim)}
+.form-msg{min-height:1.3em; color:var(--warn); font-size:.9rem; text-align:center; margin:0}
+
+.btn{font-family:inherit; font-weight:800; font-size:1.05rem; border:none; border-radius:18px; padding:18px 26px; width:100%; cursor:pointer;
+  background:linear-gradient(180deg,#3FE6D0,var(--turq)); color:#04211E;
+  box-shadow:0 7px 0 var(--turq-deep), 0 14px 30px rgba(45,212,191,.22); transition:transform .1s ease, box-shadow .1s ease, filter .2s}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(5px); box-shadow:0 2px 0 var(--turq-deep), 0 6px 14px rgba(45,212,191,.2)}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:0 7px 0 var(--turq-deep); transform:none; filter:none}
+.btn-sec{background:var(--glass-strong); color:var(--text); box-shadow:inset 0 0 0 1px var(--line), 0 6px 0 rgba(0,0,0,.28)}
+.btn-sec:active{box-shadow:inset 0 0 0 1px var(--line), 0 1px 0 rgba(0,0,0,.28)}
+.btn-ghost{background:none; color:var(--dim); box-shadow:none; width:auto; padding:12px 16px; font-weight:700}
+.btn-ghost:active{transform:none; box-shadow:none}
+.btn-small{padding:12px; font-size:.92rem; box-shadow:inset 0 0 0 1px var(--line)}
+.btn-small:active{box-shadow:inset 0 0 0 1px var(--line)}
+.icon-btn{background:var(--glass-strong); border:1px solid var(--line); color:var(--text); width:44px; height:44px; border-radius:14px; font-size:1.15rem; cursor:pointer}
+.icon-btn:active{transform:scale(.92)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--turq-soft); outline-offset:3px}
+
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.opts.list{grid-template-columns:1fr}
+.opt{position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; font-family:inherit; color:var(--text);
+  padding:14px; border-radius:18px; border:1.5px solid var(--line); background:var(--glass); cursor:pointer;
+  transition:transform .15s, border-color .2s, background .2s, box-shadow .2s}
+.opt.span2{grid-column:span 2}
+.opt:active{transform:scale(.97)}
+.opt .oi{font-size:1.5rem; line-height:1}
+.opt .ot{font-weight:800; font-size:1rem; margin-top:4px}
+.opt .od{font-size:.84rem; color:var(--dim); line-height:1.35}
+.opt .ck{position:absolute; top:12px; right:12px; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line);
+  display:grid; place-items:center; font-size:.7rem; color:transparent; transition:all .2s}
+.opt[aria-pressed="true"]{border-color:var(--turq); background:linear-gradient(160deg,rgba(45,212,191,.28),rgba(45,212,191,.07));
+  box-shadow:0 0 0 3px rgba(45,212,191,.12), 0 10px 24px rgba(0,0,0,.25)}
+.opt[aria-pressed="true"] .ck{background:var(--turq); border-color:var(--turq); color:#04211E}
+.opt.compact{padding:12px 14px}
+.opt.compact .ot{margin:0}
+.ex-group{display:flex; flex-direction:column; gap:10px}
+.quick{display:flex; gap:8px}
+.quick button{flex:1; padding:11px 8px; border-radius:14px; border:1px solid var(--line); background:var(--glass); color:var(--text); font-family:inherit; font-weight:700; font-size:.85rem; cursor:pointer}
+.quick button:active{transform:scale(.96)}
+.days{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+.day{aspect-ratio:1; border-radius:14px; border:1.5px solid var(--line); background:var(--glass); color:var(--text); font-family:inherit; font-weight:800; font-size:1rem; cursor:pointer; transition:all .2s}
+.day:active{transform:scale(.92)}
+.day[aria-pressed="true"]{background:var(--turq); color:#04211E; border-color:var(--turq); box-shadow:0 5px 0 var(--turq-deep)}
+.col{display:flex; flex-direction:column; gap:10px}
+.day-card{display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:20px; background:var(--glass); border:1px solid var(--line); animation:sec-in .3s ease both}
+.day-head{display:flex; justify-content:space-between; align-items:baseline}
+.day-head b{font-size:1.02rem}
+.act{display:flex; flex-direction:column; gap:6px; padding:12px; border-radius:16px; background:rgba(0,0,0,.18); border:1px solid var(--line)}
+.act-top{display:flex; gap:8px; align-items:center}
+.act-top select{flex:1; min-width:0}
+.act-extra input,.act-extra select{width:100%}
+.act .end{color:var(--dim); font-size:.8rem}
+.ctl{font-family:inherit; font-size:.95rem; font-weight:600; color:var(--text); background:rgba(0,0,0,.3); border:1.5px solid var(--line); border-radius:12px; padding:10px; color-scheme:dark}
+input[type=time].ctl{width:118px; flex-shrink:0}
+.del{width:40px; height:40px; flex-shrink:0; border-radius:12px; border:1px solid rgba(249,115,98,.35); background:rgba(249,115,98,.1); color:var(--warn); cursor:pointer; font-weight:800}
+.empty{color:var(--dim); font-size:.92rem; margin:0; padding:16px; border:1px dashed var(--line); border-radius:16px; text-align:center}
+.dots{display:flex; gap:6px}
+.dots i{width:24px; height:6px; border-radius:6px; background:var(--line)}
+.dots i.on{background:var(--turq)}
+.wizard{width:100%; max-width:480px; margin:0 auto; padding:26px 20px 40px; display:flex; flex-direction:column; gap:22px}
+.wiz-head{display:flex; flex-direction:column; gap:8px}
+.group{display:flex; flex-direction:column; gap:10px}
+.wiz-actions{display:flex; flex-direction:column; gap:10px}
+
+#view-lobby{width:100%; max-width:520px; margin:0 auto; padding:22px 18px 124px; gap:18px}
+.top-row{display:flex; justify-content:space-between; align-items:flex-end; gap:10px}
+.brand-mini{font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:1.35rem; color:var(--turq-soft)}
+.lobby-section{display:none; flex-direction:column; gap:16px}
+.lobby-section.active{display:flex; animation:sec-in .35s ease both}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02)); border:1px solid var(--line); border-radius:20px; padding:6px 18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.18); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
+.kv{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); color:var(--dim); font-size:.95rem}
+.kv:last-child{border-bottom:none}
+.kv b{color:var(--text); font-weight:800; text-align:right}
+.habit{display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--glass); border:1px solid var(--line); border-radius:16px; cursor:pointer; transition:background .2s, transform .1s}
+.habit:active{transform:scale(.98)}
+.habit input{width:22px; height:22px; accent-color:var(--turq); flex-shrink:0}
+.habit span{flex:1; font-weight:600}
+.habit.done{background:rgba(45,212,191,.1)}
+.habit.done span{color:var(--dim); text-decoration:line-through}
+.add-row{display:flex; gap:8px}
+.add-row input{flex:1; padding:14px 16px; border-radius:16px; border:1.5px solid var(--line); background:var(--glass); color:var(--text); font-family:inherit; font-size:.95rem}
+.add-row input::placeholder{color:var(--dim)}
+.add-row button{width:54px; border:none; border-radius:16px; background:var(--turq); color:#04211E; font-size:1.4rem; font-weight:800; cursor:pointer; box-shadow:0 5px 0 var(--turq-deep)}
+.add-row button:active{transform:translateY(4px); box-shadow:0 1px 0 var(--turq-deep)}
+.routine{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+.ex{display:flex; flex-direction:column; padding:12px 14px; border-radius:16px; background:var(--glass); border:1px solid var(--line)}
+.ex-head{display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; background:none; border:none; padding:0; color:var(--text); font-family:inherit; font-size:1rem; font-weight:800; text-align:left; cursor:pointer}
+.ex-head em{font-style:normal; font-size:.85rem; color:var(--turq-soft); white-space:nowrap}
+.ex-desc{font-size:.9rem; color:var(--dim); line-height:1.5; margin-top:8px}
+.btn-row{display:flex; flex-direction:column; gap:10px}
+.rep-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; background:var(--glass); border:1px solid var(--line)}
+.rep-row small{display:block; color:var(--dim); font-size:.8rem; margin-top:2px}
+.stepper{display:flex; align-items:center; gap:6px; flex-shrink:0}
+.stepper button{width:38px; height:38px; border-radius:12px; border:1px solid var(--line); background:var(--glass-strong); color:var(--text); font-size:1.1rem; font-weight:800; cursor:pointer}
+.stepper button:active{transform:scale(.9)}
+.stepper output{min-width:70px; text-align:center; font-weight:800; font-variant-numeric:tabular-nums}
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:16px; background:var(--glass); border:1px solid var(--line)}
+.seg button{font-family:inherit; font-weight:700; font-size:.95rem; border:none; border-radius:12px; padding:12px 8px; background:none; color:var(--dim); cursor:pointer; transition:all .2s}
+.seg button[aria-pressed="true"]{background:var(--turq); color:#04211E; box-shadow:0 4px 0 var(--turq-deep)}
+.stretch{display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:20px; background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.02)); border:1px solid var(--line)}
+.stretch ul{margin:0; padding-left:18px; color:var(--dim); font-size:.9rem; line-height:1.6}
+.stretch-meta{font-size:.8rem; color:var(--turq-soft); font-weight:700}
+.note{font-size:.8rem; color:var(--dim); line-height:1.45; padding:12px 14px; border-radius:14px; border:1px dashed var(--line); margin:0}
+
+.tabbar{position:fixed; left:0; right:0; bottom:0; z-index:20; display:none; justify-content:space-around; gap:4px;
+  padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px)); background:rgba(2,26,30,.84); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line)}
+.tabbar.show{display:flex}
+.tab{flex:1; max-width:110px; background:none; border:none; color:var(--dim); display:flex; flex-direction:column; align-items:center; gap:4px;
+  font-family:inherit; font-size:.72rem; font-weight:700; cursor:pointer; padding:8px 2px; border-radius:14px; transition:color .2s, background .2s}
+.tab .ti{font-size:1.25rem; transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.tab[aria-current="true"]{color:var(--turq-soft); background:rgba(45,212,191,.14)}
+.tab[aria-current="true"] .ti{transform:translateY(-2px) scale(1.12)}
+
+#view-run,#view-done{align-items:center; justify-content:center; text-align:center; gap:14px; max-width:480px; margin:0 auto; width:100%; padding:18px 20px 36px}
+.run-top{display:flex; justify-content:space-between; align-items:center; width:100%}
+.run-prog{font-size:.9rem; font-weight:700; color:var(--dim)}
+.run-bar{width:100%; height:8px; border-radius:8px; background:var(--glass-strong); overflow:hidden}
+.run-bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--turq-deep),var(--turq-soft)); border-radius:8px; transition:width .6s ease}
+.run-phase{font-weight:800; font-size:1rem; color:var(--turq-soft); margin-top:6px; min-height:1.3em}
+.ring{position:relative; width:260px; height:260px; margin:6px 0}
+.ring svg{width:100%; height:100%; transform:rotate(-90deg)}
+.ring circle{fill:none; stroke-width:12; stroke-linecap:round}
+.ring .track{stroke:var(--glass-strong)}
+.ring .prog{stroke:var(--turq); transition:stroke-dashoffset .3s linear, stroke .3s}
+.ring.rest .prog{stroke:#7FB8FF}
+.ring.prep .prog{stroke:var(--turq-soft)}
+.clock{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
+.clock b{font-family:'Fraunces',serif; font-size:4.6rem; font-weight:600; line-height:1; font-variant-numeric:tabular-nums}
+.clock span{font-size:.85rem; color:var(--dim); font-weight:700}
+.run-name{font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:clamp(1.8rem,8vw,2.5rem); line-height:1.1; margin:0}
+.run-desc{color:var(--dim); margin:0; max-width:340px; line-height:1.5; font-size:.95rem}
+.next-card{width:100%; max-width:340px; padding:12px 16px; border-radius:16px; background:var(--glass); border:1px solid var(--line); display:flex; flex-direction:column; gap:2px}
+.next-card small{color:var(--dim); font-size:.8rem; font-weight:700}
+.next-card b{font-size:1.05rem; font-weight:800; color:var(--turq-soft)}
+.run-ctrl{display:flex; gap:12px; width:100%; max-width:340px; align-items:center}
+.ctrl{width:64px; height:64px; flex-shrink:0; border-radius:50%; border:1.5px solid var(--line); background:var(--glass-strong); color:var(--text); font-size:1.3rem; cursor:pointer; transition:transform .1s}
+.ctrl:active{transform:scale(.92)}
+.run-ctrl .btn{flex:1}
+.done-emoji{font-size:4.5rem; animation:punch .7s cubic-bezier(.2,1.4,.4,1) both}
+.stat-big{font-family:'Fraunces',serif; font-style:italic; font-size:1.6rem; color:var(--turq-soft); margin:0}
+</style>
+</head>
+<body>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<!-- SPLASH -->
+<section id="view-splash" class="view">
+  <h1 class="logo">Breakin'<br>It<span class="bang">!</span></h1>
+  <p class="tagline">Tu entrenamiento, tu temporizador, tu objetivo.</p>
+  <button class="btn" id="btn-start-splash" style="width:auto;padding:18px 30px">Pulsa para romperlo!!!</button>
+  <button class="btn btn-ghost" id="btn-reset-all">Reiniciar todo</button>
+  <p class="fine health"></p>
+</section>
+
+<!-- WIZARD 1: PLAN -->
+<section id="view-onb-plan" class="view">
+  <div class="wizard">
+    <div class="wiz-head">
+      <div class="dots" id="plan-dots"><i class="on"></i><i></i><i></i></div>
+      <h1 class="title2">Monta tu plan</h1>
+      <p class="sub">Elige cómo quieres entrenar.</p>
+    </div>
+    <div class="group"><span class="gl">Nivel</span>
+      <div class="opts list" data-field="nivel">
+        <button class="opt" data-value="principiante"><span class="oi">🌱</span><span class="ot">Principiante</span><span class="od">Ritmo tranquilo y repeticiones suaves</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="intermedio"><span class="oi">🔥</span><span class="ot">Intermedio</span><span class="od">Ritmo sostenido y algún ejercicio más duro</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="avanzado"><span class="oi">⚡</span><span class="ot">Avanzado</span><span class="od">Ritmo alto y descansos cortos</span><span class="ck">✓</span></button>
+      </div>
+    </div>
+    <div class="group"><span class="gl">Duración</span>
+      <div class="opts" data-field="duracion">
+        <button class="opt" data-value="10"><span class="oi">⏱️</span><span class="ot">10 min</span><span class="od">Rápido</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="20"><span class="oi">⏱️</span><span class="ot">20 min</span><span class="od">Equilibrado</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="30"><span class="oi">⏱️</span><span class="ot">30 min</span><span class="od">Completo</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="45"><span class="oi">⏱️</span><span class="ot">45 min</span><span class="od">Intenso</span><span class="ck">✓</span></button>
+      </div>
+    </div>
+    <div class="group"><span class="gl">Foco</span>
+      <div class="opts" data-field="foco">
+        <button class="opt" data-value="full"><span class="oi">🏋️</span><span class="ot">Full body</span><span class="od">Todo el cuerpo</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="piernas"><span class="oi">🦵</span><span class="ot">Piernas</span><span class="od">Muslos y glúteos</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="abdomen"><span class="oi">🎯</span><span class="ot">Abdomen</span><span class="od">Core y zona media</span><span class="ck">✓</span></button>
+        <button class="opt" data-value="cardio"><span class="oi">💓</span><span class="ot">Cardio</span><span class="od">Pulsaciones arriba</span><span class="ck">✓</span></button>
+        <button class="opt span2" data-value="bienestar"><span class="oi">🌿</span><span class="ot">Bienestar</span><span class="od">Estar bien físicamente, sin pasarse. A gusto, soltando tensión y descargando fuerza.</span><span class="ck">✓</span></button>
+      </div>
+    </div>
+    <p class="form-msg" id="plan-msg"></p>
+    <div class="wiz-actions">
+      <button class="btn" id="btn-plan-next">Continuar</button>
+      <button class="btn btn-ghost" id="btn-plan-cancel" style="display:none">Cancelar</button>
+    </div>
+  </div>
+</section>
+
+<!-- WIZARD 2: EJERCICIOS -->
+<section id="view-onb-ej" class="view">
+  <div class="wizard">
+    <div class="wiz-head">
+      <div class="dots" id="ej-dots"><i></i><i class="on"></i><i></i></div>
+      <h1 class="title2">Tus ejercicios</h1>
+      <p class="sub">Te sugerimos los que encajan con tu plan. Quita o añade los que quieras.</p>
+    </div>
+    <div class="quick">
+      <button id="btn-ej-reco">Recomendados</button>
+      <button id="btn-ej-all">Todos</button>
+      <button id="btn-ej-none">Ninguno</button>
+    </div>
+    <div id="ej-list" class="col"></div>
+    <p class="form-msg" id="ej-msg"></p>
+    <div class="wiz-actions">
+      <button class="btn" id="btn-ej-next">Continuar</button>
+      <button class="btn btn-ghost" id="btn-ej-back">Atrás</button>
+    </div>
+  </div>
+</section>
+
+<!-- WIZARD 3: AGENDA -->
+<section id="view-onb-agenda" class="view">
+  <div class="wizard">
+    <div class="wiz-head">
+      <div class="dots" id="agenda-dots"><i></i><i></i><i class="on"></i></div>
+      <h1 class="title2">Tu horario</h1>
+      <p class="sub">Marca los días y añade lo que haces cada uno: entreno, postura u otra actividad, cada una con su hora exacta.</p>
+    </div>
+    <div class="group"><span class="gl">Días</span>
+      <div class="days" id="days">
+        <button class="day" data-day="L" aria-label="Lunes">L</button>
+        <button class="day" data-day="M" aria-label="Martes">M</button>
+        <button class="day" data-day="X" aria-label="Miércoles">X</button>
+        <button class="day" data-day="J" aria-label="Jueves">J</button>
+        <button class="day" data-day="V" aria-label="Viernes">V</button>
+        <button class="day" data-day="S" aria-label="Sábado">S</button>
+        <button class="day" data-day="D" aria-label="Domingo">D</button>
+      </div>
+    </div>
+    <div id="agenda-days" class="col"></div>
+    <p class="form-msg" id="agenda-msg"></p>
+    <div class="wiz-actions">
+      <button class="btn" id="btn-agenda-save">Guardar y entrar</button>
+      <button class="btn btn-ghost" id="btn-agenda-back">Atrás</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section id="view-lobby" class="view">
+  <div class="top-row">
+    <div><span class="brand-mini">Breakin' It!</span><p class="greet" id="greet"></p></div>
+  </div>
+
+  <div class="lobby-section active" data-section="planes">
+    <h2 class="section-title">Tu plan</h2>
+    <div class="card" id="plan-summary"></div>
+    <div class="btn-row">
+      <button class="btn btn-sec" id="btn-edit-plan">Editar plan</button>
+      <button class="btn btn-sec" id="btn-edit-ej">Editar ejercicios</button>
+    </div>
+  </div>
+
+  <div class="lobby-section" data-section="horario">
+    <h2 class="section-title">Tu horario</h2>
+    <div class="col" id="horario-summary"></div>
+    <button class="btn btn-sec" id="btn-edit-agenda">Editar horario</button>
+  </div>
+
+  <div class="lobby-section" data-section="tareas">
+    <h2 class="section-title">Tareas de hoy</h2>
+    <p class="sub">Marca lo que has cumplido hoy.</p>
+    <div id="habit-list" class="col"></div>
+    <div class="add-row">
+      <input type="text" id="new-habit-input" placeholder="Añadir tarea (ej. no comí dulces)">
+      <button id="btn-add-habit" aria-label="Añadir tarea">+</button>
+    </div>
+  </div>
+
+  <div class="lobby-section" data-section="entreno">
+    <h2 class="section-title">Entreno</h2>
+    <div class="seg" role="group" aria-label="Sección de entreno">
+      <button data-sub="configurar" aria-pressed="false">Configurar</button>
+      <button data-sub="entrenar" aria-pressed="true">Entrenar</button>
+    </div>
+
+    <div id="sub-configurar" class="col" style="display:none">
+      <p class="sub">Ajusta las repeticiones de cada ejercicio. Las recomendadas dependen de tu nivel.</p>
+      <div id="reps-list" class="col"></div>
+      <div class="btn-row">
+        <button class="btn btn-sec" id="btn-reset-reps">Volver a recomendadas</button>
+        <button class="btn btn-sec" id="btn-change-ej">Cambiar ejercicios</button>
+      </div>
+    </div>
+
+    <div id="sub-entrenar" class="col">
+      <div class="card">
+        <div class="kv"><span>Hoy</span><b id="today-status"></b></div>
+        <div class="kv"><span>Próximo entreno</span><b id="next-status"></b></div>
+        <div class="kv"><span>Duración aprox.</span><b id="routine-time"></b></div>
+        <div class="kv"><span>Sesiones completadas</span><b id="sessions-count">0</b></div>
+      </div>
+      <span class="gl" id="routine-meta"></span>
+      <ul class="routine" id="routine"></ul>
+      <div class="btn-row">
+        <button class="btn" id="btn-romper">Romperlo 🔥</button>
+        <button class="btn btn-sec" id="btn-reroll">Otra rutina</button>
+      </div>
+      <p class="note health"></p>
+    </div>
+  </div>
+
+  <div class="lobby-section" data-section="postura">
+    <h2 class="section-title">Postura y estiramientos</h2>
+    <p class="sub">Sesiones cortas para la espalda, el cuello y la cadera. Cada postura dura 30 segundos.</p>
+    <div id="stretch-list" class="col"></div>
+    <p class="note health"></p>
+  </div>
+</section>
+
+<!-- RUN -->
+<section id="view-run" class="view">
+  <div class="run-top">
+    <button class="btn btn-ghost" id="btn-run-exit" style="width:auto">✕ Salir</button>
+    <button class="icon-btn" id="btn-run-sound" aria-label="Sonido">🔊</button>
+  </div>
+  <div class="run-bar"><i id="run-bar-fill"></i></div>
+  <span class="run-prog" id="run-prog"></span>
+  <div class="run-phase" id="run-phase"></div>
+  <div class="ring" id="ring">
+    <svg viewBox="0 0 260 260" aria-hidden="true">
+      <circle class="track" cx="130" cy="130" r="120"/>
+      <circle class="prog" id="ring-prog" cx="130" cy="130" r="120" stroke-dasharray="753.98" stroke-dashoffset="0"/>
+    </svg>
+    <div class="clock"><b id="run-clock">5</b><span>segundos</span></div>
+  </div>
+  <h2 class="run-name" id="run-name"></h2>
+  <p class="run-desc" id="run-desc"></p>
+  <div class="next-card"><small>Siguiente</small><b id="run-next"></b></div>
+  <div class="run-ctrl">
+    <button class="ctrl" id="btn-run-skip" aria-label="Saltar">⏭</button>
+    <button class="btn" id="btn-run-pause">Pausa</button>
+  </div>
+  <p class="fine health"></p>
+</section>
+
+<!-- DONE -->
+<section id="view-done" class="view">
+  <div class="done-emoji">🔥</div>
+  <h1 class="title2">¡Listo!</h1>
+  <p class="stat-big" id="done-stats"></p>
+  <p class="sub">Así se rompe. Mañana, otra.</p>
+  <div style="width:100%;max-width:340px"><button class="btn" id="btn-done-back">Volver al lobby</button></div>
+</section>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab" data-tab="planes"><span class="ti">📋</span>Planes</button>
+  <button class="tab" data-tab="horario"><span class="ti">🗓️</span>Horario</button>
+  <button class="tab" data-tab="tareas"><span class="ti">✅</span>Tareas</button>
+  <button class="tab" data-tab="entreno"><span class="ti">🏋️</span>Entreno</button>
+  <button class="tab" data-tab="postura"><span class="ti">🧘</span>Postura</button>
+</nav>
+
+<script>
+(function(){
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const ls_get=(k,f)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } };
+  const ls_set=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const ls_del=(k)=>{ try{ localStorage.removeItem(k); }catch(e){} };
+  const REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HEALTH='Si sientes dolor agudo, mareo o falta de aire, para y consulta a un profesional sanitario.';
+
+  const DAY_ORDER=['L','M','X','J','V','S','D'];
+  const DAY_NAME={L:'Lunes',M:'Martes',X:'Miércoles',J:'Jueves',V:'Viernes',S:'Sábado',D:'Domingo'};
+  const NIVEL_LABEL={principiante:'Principiante',intermedio:'Intermedio',avanzado:'Avanzado'};
+  const NIVEL_LVL={principiante:1,intermedio:2,avanzado:3};
+  const NIVEL_MULT={principiante:0.7,intermedio:1,avanzado:1.3};
+  const FOCO_LABEL={full:'Full body',piernas:'Piernas',abdomen:'Abdomen',cardio:'Cardio',bienestar:'Bienestar'};
+  const GROUP_LABEL={piernas:'Piernas',abdomen:'Abdomen',cardio:'Cardio',full:'Cuerpo completo'};
+  const TYPE_LABEL={entreno:'Entreno',postura:'Postura',otra:'Otra actividad'};
+  const TYPE_ICON={entreno:'🏋️',postura:'🧘',otra:'✨'};
+  const REST={principiante:25,intermedio:20,avanzado:15};
+  const PREP=5, RING_C=2*Math.PI*120;
+
+  const X=(id,name,desc,grupo,lvl,base,tipo,bien)=>({id,name,desc,grupo,lvl,base,tipo:tipo||'reps',bien:!!bien});
+  const EXERCISES=[
+    X('sentadillas','Sentadillas',"Pies a la anchura de los hombros. Baja como si te sentaras en una silla, con el pecho alto y la espalda recta. Empuja con los talones para volver arriba. Evita que las rodillas se cierren hacia dentro.",'piernas',1,15,'reps',true),
+    X('zancadas','Zancadas alternas',"Da un paso largo hacia delante y baja hasta que las dos rodillas formen unos 90 grados. La rodilla de atrás casi roza el suelo. Vuelve a la posición inicial y alterna de pierna. Mantén el torso erguido y el peso centrado.",'piernas',2,10),
+    X('puente','Puente de glúteo',"Tumbado boca arriba, rodillas flexionadas y pies apoyados. Empuja con los talones y sube la cadera hasta alinear hombros, cadera y rodillas. Aprieta los glúteos un segundo arriba y baja despacio. Las costillas no se abren hacia arriba.",'piernas',1,15,'reps',true),
+    X('sent-salto','Sentadilla con salto',"Haz una sentadilla y, al subir, salta con impulso de brazos y piernas. Aterriza suave, con las rodillas ligeramente flexionadas y los pies completos en el suelo. Pasa directamente a la siguiente repetición. Si te duele la rodilla, cámbiala por sentadillas normales.",'piernas',3,10),
+    X('abdominales','Abdominales',"Tumbado con las rodillas flexionadas, sube el torso contrayendo el abdomen, no tirando del cuello. Las manos van detrás de la cabeza sin empujarla. Baja despacio para que el abdomen trabaje también en la bajada.",'abdomen',1,15),
+    X('plancha','Plancha',"Apoya antebrazos y puntas de los pies. Cuerpo recto de la cabeza a los talones, sin hundir la cadera ni subirla. Aprieta glúteos y abdomen y respira con normalidad. Mantén la postura todo el tiempo, aunque sea un poco menos.",'abdomen',1,30,'time',true),
+    X('crunch-bici','Crunch bicicleta',"Tumbado, manos suaves detrás de la cabeza. Sube una rodilla y acerca el codo contrario hacia ella, mientras estiras la otra pierna. Cambia de lado con control, sin tirar del cuello. Es un movimiento lento: la calidad importa más que la velocidad.",'abdomen',2,20),
+    X('plancha-lat','Plancha lateral',"Apóyate sobre un antebrazo con el codo bajo el hombro. Sube la cadera formando una línea recta con el cuerpo. Mantén el core apretado y no dejes caer la cadera. Cuando acabe el tiempo, cambia de lado.",'abdomen',2,20,'time'),
+    X('jacks','Jumping jacks',"Salta separando piernas y elevando los brazos por encima de la cabeza, y vuelve a juntar piernas y brazos a los lados. Mantén un ritmo que puedas sostener sin perder la respiración. Aterriza sobre la punta de los pies con las rodillas suaves.",'cardio',1,40,'time'),
+    X('caminar','Caminar en sitio',"Camina en el sitio elevando las rodillas a un ritmo cómodo. Mueve los brazos de forma natural y respira por la nariz si puedes. Es una opción perfecta para calentar o bajar pulsaciones sin esfuerzo.",'cardio',1,60,'time',true),
+    X('mountain','Mountain climbers',"En posición de plancha alta, lleva una rodilla hacia el pecho y cámbiala por la otra, como si corrieras en horizontal. Mantén los hombros sobre las manos y la cadera estable. Ve a un ritmo rápido pero controlado.",'cardio',2,30,'time'),
+    X('burpees','Burpees',"Desde de pie, baja a cuclillas y apoya las manos en el suelo. Lleva los pies hacia atrás a posición de plancha, vuelve a los pies y salta con los brazos arriba. Es un ejercicio completo e intenso: si necesitas pausas, tómalas.",'cardio',3,8),
+    X('flexiones','Flexiones',"Manos un poco más anchas que los hombros y cuerpo en línea recta. Baja el pecho hacia el suelo manteniendo los codos a unos 45 grados del cuerpo, y empuja para subir. Si cuesta, apoya las rodillas y mantén el resto de la línea del cuerpo.",'full',1,10),
+    X('superman','Superman',"Tumbado boca abajo, brazos estirados delante. Sube a la vez brazos y piernas unos centímetros, aprieta la zona lumbar y mantén un segundo. Baja despacio. Mantén la mirada al suelo para no tensar el cuello.",'full',1,12,'reps',true),
+    X('fondos','Fondos en silla',"Apoya las manos en el borde de una silla o banco con las piernas estiradas o flexionadas. Baja la cadera doblando los codos hacia atrás, sin pasar de 90 grados. Empuja para volver arriba. Mantén los hombros lejos de las orejas.",'full',2,12),
+    X('diamante','Flexiones diamante',"Como una flexión normal, pero con las manos juntas formando un rombo bajo el pecho. Baja con los codos pegados al cuerpo y empuja para subir. Es más exigente para tríceps. Si cuesta, apoya las rodillas.",'full',3,8)
+  ];
+  const EX_BY_ID=Object.fromEntries(EXERCISES.map(e=>[e.id,e]));
+
+  const STRETCHES=[
+    {id:'espalda',name:'Espalda y postura',desc:'Descarga la columna tras horas sentado.',items:[
+      ['Gato-vaca','Alterna arqueando y hundiendo la espalda, despacio.'],
+      ['Postura del niño','Rodillas separadas, brazos estirados hacia delante.'],
+      ['Rotación torácica','Tumbado de lado, abre el pecho hacia el techo.'],
+      ['Pecho en marco de puerta','Antebrazos apoyados, avanza el cuerpo suave.']]},
+    {id:'cuello',name:'Cuello y hombros',desc:'Suelta la tensión de cuello y trapecios.',items:[
+      ['Inclinación lateral','Oreja hacia el hombro, sin subirlo.'],
+      ['Barbilla atrás','Retrae el cuello como si hicieras doble mentón.'],
+      ['Círculos de hombros','Hacia atrás, lento y amplio.'],
+      ['Trapecio','Una mano sobre la cabeza, inclina suave.']]},
+    {id:'cadera',name:'Cadera y piernas',desc:'Abre cadera e isquios para caminar mejor.',items:[
+      ['Flexores de cadera','Zancada baja, empuja la cadera hacia delante.'],
+      ['Mariposa','Plantas juntas, rodillas hacia el suelo.'],
+      ['Isquiotibiales sentado','Pierna estirada, inclínate desde la cadera.'],
+      ['Cuádriceps de pie','Talón hacia el glúteo, rodillas juntas.']]},
+    {id:'total',name:'Estiramiento completo',desc:'Un poco de todo. Ideal para empezar o acabar el día.',items:[
+      ['Gato-vaca','Alterna arqueando y hundiendo la espalda.'],
+      ['Inclinación lateral','Oreja hacia el hombro, sin subirlo.'],
+      ['Flexores de cadera','Zancada baja, empuja la cadera hacia delante.'],
+      ['Mariposa','Plantas juntas, rodillas hacia el suelo.'],
+      ['Postura del niño','Rodillas separadas, brazos estirados.']]}
+  ];
+  const STRETCH_BY_ID=Object.fromEntries(STRETCHES.map(s=>[s.id,s]));
+
+  // ---------- helpers ----------
+  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  function addMin(hhmm,m){ const [h,mi]=hhmm.split(':').map(Number); const t=(h*60+mi+m)%1440;
+    return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
+  function fmtDiff(m){ const h=Math.floor(m/60), mm=m%60; return h?`${h} h ${mm} min`:`${mm} min`; }
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function showView(id){
+    $$('.view').forEach(v=>{ if(v.id!==id) v.classList.remove('active','view-show'); });
+    const n=$('#'+id); n.classList.add('active'); n.classList.remove('view-show');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('view-show')));
+  }
+  function setTabbar(on){ $('#tabbar').classList.toggle('show',on); }
+  function currentPlan(){ return ls_get('breakinit_plan',null); }
+  function agenda(){ const a=ls_get('breakinit_agenda',{}); return (a && !Array.isArray(a))?a:{}; }
+  function isConfigured(){ const p=currentPlan(); return !!(p && Array.isArray(p.ejercicios) && Object.keys(agenda()).length); }
+  function getOverrides(){ return ls_get('breakinit_reps',{}); }
+
+  function recReps(ex,nivel){
+    const m=NIVEL_MULT[nivel]||1;
+    if(ex.tipo==='time') return Math.max(10,Math.round(ex.base*m/5)*5);
+    return Math.max(3,Math.round(ex.base*m));
+  }
+  function getReps(ex,nivel){ const ov=getOverrides(); return ov[ex.id]!=null?ov[ex.id]:recReps(ex,nivel); }
+  function workSec(ex,nivel){ const r=getReps(ex,nivel); return ex.tipo==='time'?r:Math.min(60,Math.max(20,Math.round(r*2.2))); }
+  function restFor(plan){ return (REST[plan.nivel]||20)+(plan.foco==='bienestar'?10:0); }
+  function defaultEx(plan){
+    const lvl=NIVEL_LVL[plan.nivel]||1;
+    let pool=EXERCISES.filter(e=>e.lvl<=lvl);
+    if(plan.foco==='bienestar') pool=pool.filter(e=>e.bien);
+    else if(plan.foco!=='full') pool=pool.filter(e=>e.grupo===plan.foco||e.grupo==='full');
+    if(pool.length<3) pool=EXERCISES.filter(e=>e.lvl<=lvl);
+    return pool.map(e=>e.id);
+  }
+  function selectedEx(plan){ return (plan.ejercicios||[]).map(id=>EX_BY_ID[id]).filter(Boolean); }
+  function generateRoutine(plan){
+    const pool=selectedEx(plan); if(!pool.length) return [];
+    const rest=restFor(plan), target=plan.duracion*60;
+    const out=[]; let deck=[], total=PREP;
+    while(true){
+      if(!deck.length) deck=shuffle(pool.slice());
+      const prev=out[out.length-1];
+      let k=deck.findIndex(e=>!prev||e.grupo!==prev.grupo); if(k<0) k=0;
+      const e=deck[k];
+      const add=workSec(e,plan.nivel)+(out.length?rest:0);
+      if(out.length && total+add>target+30) break;
+      deck.splice(k,1); out.push(e); total+=add;
+      if(total>=target) break;
+    }
+    return out;
+  }
+  function routineSec(exs,plan){ return exs.length?PREP+exs.reduce((a,e)=>a+workSec(e,plan.nivel),0)+(exs.length-1)*restFor(plan):0; }
+  function stretchSec(n){ return PREP+n*30+(n-1)*8; }
+  function stretchMin(id){ const s=STRETCH_BY_ID[id]; return s?Math.ceil(stretchSec(s.items.length)/60):0; }
+  function actLabel(a){ if(a.tipo==='entreno') return 'Entreno'; if(a.tipo==='postura') return (STRETCH_BY_ID[a.ref]||{}).name||'Postura'; return a.ref||'Otra actividad'; }
+  function actEnd(a,plan){
+    if(!a.hora) return 'Elige una hora';
+    if(a.tipo==='entreno') return 'termina '+addMin(a.hora,Number(plan.duracion));
+    if(a.tipo==='postura') return 'dura unos '+stretchMin(a.ref)+' min · termina '+addMin(a.hora,stretchMin(a.ref));
+    return 'sin duración fija';
+  }
+
+  // ---------- particles ----------
+  const cvs=$('#particles'), cx=cvs.getContext('2d');
+  let W=0,H=0,parts=[];
+  function spawnP(init){ return {x:Math.random()*W,y:init?Math.random()*H:H+12,r:Math.random()*2+0.6,
+    vy:0.22+Math.random()*0.55,vx:(Math.random()-0.5)*0.2,a:0.25+Math.random()*0.5,ph:Math.random()*Math.PI*2}; }
+  function resizeCanvas(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth; H=window.innerHeight;
+    cvs.width=W*dpr; cvs.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+    parts=Array.from({length:Math.min(90,Math.floor(W*H/14000))},()=>spawnP(true));
+    if(REDUCED) drawParticles();
+  }
+  function drawParticles(){
+    cx.clearRect(0,0,W,H);
+    for(const p of parts){
+      p.ph+=0.01; p.y-=p.vy; p.x+=p.vx+Math.sin(p.ph)*0.2;
+      if(p.y<-12) Object.assign(p,spawnP(false));
+      cx.globalAlpha=p.a*(0.6+0.4*Math.sin(p.ph*2));
+      cx.fillStyle='#8FF3E2'; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2); cx.fill();
+    }
+    cx.globalAlpha=1;
+  }
+  function loop(){ drawParticles(); requestAnimationFrame(loop); }
+  window.addEventListener('resize',resizeCanvas);
+  resizeCanvas();
+  if(!REDUCED) loop();
+
+  // ---------- wizard state ----------
+  let planSel={nivel:null,duracion:null,foco:null,ejercicios:null};
+  let draft={};
+  let wizardMode='setup';
+  let currentRoutine=null;
+
+  // ---------- wizard 1: plan ----------
+  function renderPlanOpts(){
+    $$('#view-onb-plan .opts').forEach(g=>{
+      const f=g.dataset.field;
+      $$('.opt',g).forEach(b=>b.setAttribute('aria-pressed',String(planSel[f]===b.dataset.value)));
+    });
+  }
+  $$('#view-onb-plan .opts').forEach(g=>{
+    const f=g.dataset.field;
+    $$('.opt',g).forEach(b=>b.addEventListener('click',()=>{ planSel[f]=b.dataset.value; $('#plan-msg').textContent=''; renderPlanOpts(); }));
+  });
+  function openPlanStep(mode){
+    wizardMode=mode;
+    if(mode==='edit-plan'){ const s=currentPlan(); if(s) Object.assign(planSel,s); }
+    renderPlanOpts();
+    $('#plan-dots').style.display = mode==='setup'?'flex':'none';
+    $('#btn-plan-next').textContent = mode==='setup'?'Continuar':'Guardar cambios';
+    $('#btn-plan-cancel').style.display = mode==='edit-plan'?'block':'none';
+    $('#plan-msg').textContent='';
+    showView('view-onb-plan');
+  }
+  $('#btn-plan-next').addEventListener('click',()=>{
+    if(!planSel.nivel||!planSel.duracion||!planSel.foco){ $('#plan-msg').textContent='Elige nivel, duración y foco para continuar.'; return; }
+    const prev=currentPlan();
+    const changedCore=!prev||prev.nivel!==planSel.nivel||prev.foco!==planSel.foco;
+    if(!planSel.ejercicios||changedCore) planSel.ejercicios=defaultEx(planSel);
+    if(prev && prev.nivel!==planSel.nivel) ls_del('breakinit_reps');
+    ls_set('breakinit_plan',{...planSel});
+    currentRoutine=null;
+    if(wizardMode==='setup') openEjStep('setup');
+    else { renderAll(); goLobby('planes'); }
+  });
+  $('#btn-plan-cancel').addEventListener('click',()=>goLobby('planes'));
+
+  // ---------- wizard 2: ejercicios ----------
+  function renderEjList(){
+    const sel=planSel.ejercicios||[];
+    $('#ej-list').innerHTML=['piernas','abdomen','cardio','full'].map(g=>`
+      <div class="ex-group"><span class="gl">${GROUP_LABEL[g]}</span><div class="opts">
+      ${EXERCISES.filter(e=>e.grupo===g).map(e=>`<button class="opt compact" data-ex="${e.id}" aria-pressed="${sel.includes(e.id)}">
+        <span class="ot">${e.name}</span><span class="od">${e.tipo==='time'?'Por tiempo':'Por repeticiones'}</span><span class="ck">✓</span></button>`).join('')}
+      </div></div>`).join('');
+  }
+  $('#ej-list').addEventListener('click',e=>{
+    const b=e.target.closest('.opt'); if(!b) return;
+    const id=b.dataset.ex; planSel.ejercicios=planSel.ejercicios||[];
+    planSel.ejercicios = planSel.ejercicios.includes(id) ? planSel.ejercicios.filter(x=>x!==id) : [...planSel.ejercicios,id];
+    $('#ej-msg').textContent=''; renderEjList();
+  });
+  $('#btn-ej-reco').addEventListener('click',()=>{ planSel.ejercicios=defaultEx(planSel); renderEjList(); });
+  $('#btn-ej-all').addEventListener('click',()=>{ planSel.ejercicios=EXERCISES.map(e=>e.id); renderEjList(); });
+  $('#btn-ej-none').addEventListener('click',()=>{ planSel.ejercicios=[]; renderEjList(); });
+  function openEjStep(mode){
+    wizardMode=mode;
+    if(!planSel.ejercicios) planSel.ejercicios=defaultEx(planSel);
+    $('#ej-dots').style.display = mode==='setup'?'flex':'none';
+    $('#btn-ej-next').textContent = mode==='setup'?'Continuar':'Guardar cambios';
+    $('#btn-ej-back').textContent = mode==='setup'?'Atrás':'Cancelar';
+    $('#ej-msg').textContent='';
+    renderEjList();
+    showView('view-onb-ej');
+  }
+  $('#btn-ej-next').addEventListener('click',()=>{
+    if((planSel.ejercicios||[]).length<2){ $('#ej-msg').textContent='Elige al menos 2 ejercicios.'; return; }
+    ls_set('breakinit_plan',{...planSel});
+    currentRoutine=null;
+    if(wizardMode==='setup') openAgendaStep('setup');
+    else { renderAll(); goLobby('planes'); }
+  });
+  $('#btn-ej-back').addEventListener('click',()=>{ if(wizardMode==='setup') openPlanStep('setup'); else goLobby('planes'); });
+
+  // ---------- wizard 3: agenda ----------
+  function renderDayChips(){ $$('#days .day').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.day in draft))); }
+  function actRow(d,a,i){
+    const plan=currentPlan()||planSel;
+    let extra='';
+    if(a.tipo==='postura') extra=`<select class="ctl" data-k="ref" data-d="${d}" data-i="${i}" aria-label="Postura">${STRETCHES.map(s=>`<option value="${s.id}" ${a.ref===s.id?'selected':''}>${s.name}</option>`).join('')}</select>`;
+    if(a.tipo==='otra') extra=`<input class="ctl" type="text" maxlength="40" placeholder="Ej. Caminar 30 min" value="${esc(a.ref)}" data-k="ref" data-d="${d}" data-i="${i}">`;
+    return `<div class="act">
+      <div class="act-top">
+        <input type="time" class="ctl" value="${esc(a.hora)}" data-k="hora" data-d="${d}" data-i="${i}" aria-label="Hora">
+        <select class="ctl" data-k="tipo" data-d="${d}" data-i="${i}" aria-label="Tipo">
+          ${Object.keys(TYPE_LABEL).map(t=>`<option value="${t}" ${a.tipo===t?'selected':''}>${TYPE_ICON[t]} ${TYPE_LABEL[t]}</option>`).join('')}
+        </select>
+        <button class="del" data-del="${d}" data-i="${i}" aria-label="Quitar actividad">✕</button>
+      </div>
+      ${extra?`<div class="act-extra">${extra}</div>`:''}
+      <small class="end">${actEnd(a,plan)}</small>
+    </div>`;
+  }
+  function renderAgendaDays(){
+    const days=DAY_ORDER.filter(d=>d in draft);
+    $('#agenda-days').innerHTML = days.length ? days.map(d=>`
+      <div class="day-card">
+        <div class="day-head"><b>${DAY_NAME[d]}</b><span class="sub">${draft[d].length} ${draft[d].length===1?'actividad':'actividades'}</span></div>
+        ${draft[d].map((a,i)=>actRow(d,a,i)).join('')}
+        <button class="btn btn-sec btn-small" data-add="${d}">+ Añadir actividad</button>
+      </div>`).join('')
+      : '<p class="empty">Marca al menos un día para añadir actividades.</p>';
+  }
+  function refreshEnds(){
+    const plan=currentPlan()||planSel;
+    $$('#agenda-days .act').forEach(el=>{
+      const ctl=el.querySelector('[data-d]'); if(!ctl) return;
+      const a=draft[ctl.dataset.d][Number(ctl.dataset.i)]; if(!a) return;
+      el.querySelector('.end').textContent=actEnd(a,plan);
+    });
+  }
+  $('#days').addEventListener('click',e=>{
+    const b=e.target.closest('.day'); if(!b) return;
+    const d=b.dataset.day;
+    if(d in draft) delete draft[d]; else draft[d]=[{tipo:'entreno',hora:'',ref:''}];
+    $('#agenda-msg').textContent=''; renderDayChips(); renderAgendaDays();
+  });
+  $('#agenda-days').addEventListener('click',e=>{
+    const add=e.target.closest('[data-add]');
+    if(add){ draft[add.dataset.add].push({tipo:'entreno',hora:'',ref:''}); renderAgendaDays(); return; }
+    const del=e.target.closest('[data-del]');
+    if(del){
+      const d=del.dataset.del; draft[d].splice(Number(del.dataset.i),1);
+      if(!draft[d].length) delete draft[d];
+      renderDayChips(); renderAgendaDays();
+    }
+  });
+  $('#agenda-days').addEventListener('input',e=>{
+    const el=e.target; if(!el.dataset.k) return;
+    const a=draft[el.dataset.d][Number(el.dataset.i)]; if(!a) return;
+    if(el.dataset.k==='hora') a.hora=el.value;
+    if(el.dataset.k==='ref') a.ref=el.value;
+    $('#agenda-msg').textContent=''; refreshEnds();
+  });
+  $('#agenda-days').addEventListener('change',e=>{
+    const el=e.target; if(!el.dataset.k) return;
+    const a=draft[el.dataset.d][Number(el.dataset.i)]; if(!a) return;
+    if(el.dataset.k==='tipo'){ a.tipo=el.value; a.ref = el.value==='postura'?'espalda':''; renderAgendaDays(); return; }
+    if(el.dataset.k==='ref'){ a.ref=el.value; refreshEnds(); }
+    if(el.dataset.k==='hora'){ a.hora=el.value; refreshEnds(); }
+  });
+  function openAgendaStep(mode){
+    wizardMode=mode;
+    if(mode==='edit-agenda'){ draft=JSON.parse(JSON.stringify(agenda())); }
+    renderDayChips(); renderAgendaDays();
+    $('#agenda-dots').style.display = mode==='setup'?'flex':'none';
+    $('#btn-agenda-save').textContent = mode==='setup'?'Guardar y entrar':'Guardar cambios';
+    $('#btn-agenda-back').textContent = mode==='setup'?'Atrás':'Cancelar';
+    $('#agenda-msg').textContent='';
+    showView('view-onb-agenda');
+  }
+  $('#btn-agenda-save').addEventListener('click',()=>{
+    const days=DAY_ORDER.filter(d=>d in draft);
+    const all=days.flatMap(d=>draft[d]);
+    if(!all.length){ $('#agenda-msg').textContent='Añade al menos una actividad.'; return; }
+    const missingHora=days.some(d=>draft[d].some(a=>!a.hora));
+    if(missingHora){ $('#agenda-msg').textContent='Pon la hora de cada actividad.'; return; }
+    const badOtra=all.some(a=>a.tipo==='otra' && !String(a.ref||'').trim());
+    if(badOtra){ $('#agenda-msg').textContent='Escribe el nombre de cada "Otra actividad".'; return; }
+    const out={};
+    days.forEach(d=>{
+      out[d]=draft[d].map(a=>({tipo:a.tipo,hora:a.hora,ref:a.tipo==='otra'?String(a.ref).trim():(a.ref||'')}))
+        .sort((x,y)=>x.hora.localeCompare(y.hora));
+    });
+    ls_set('breakinit_agenda',out);
+    if(wizardMode==='setup'){ renderAll(); goLobby('planes'); }
+    else { renderAll(); goLobby('horario'); }
+  });
+  $('#btn-agenda-back').addEventListener('click',()=>{ if(wizardMode==='setup') openEjStep('setup'); else goLobby('horario'); });
+
+  // ---------- splash ----------
+  $('#btn-start-splash').addEventListener('click',()=>{
+    if(isConfigured()){ renderAll(); goLobby('planes'); return; }
+    planSel={nivel:null,duracion:null,foco:null,ejercicios:null};
+    draft={};
+    openPlanStep('setup');
+  });
+  $('#btn-reset-all').addEventListener('click',()=>{
+    if(!confirm('¿Reiniciar todo? Se borrarán tu plan, ejercicios, horario, tareas, repeticiones y sesiones. No se puede deshacer.')) return;
+    try{
+      Object.keys(localStorage).filter(k=>k.startsWith('breakinit_')).forEach(k=>localStorage.removeItem(k));
+    }catch(e){}
+    planSel={nivel:null,duracion:null,foco:null,ejercicios:null};
+    draft={};
+    currentRoutine=null;
+  });
+  $('#btn-edit-plan').addEventListener('click',()=>openPlanStep('edit-plan'));
+  $('#btn-edit-ej').addEventListener('click',()=>{ wizardMode='edit-ej'; const s=currentPlan(); if(s) Object.assign(planSel,s); openEjStep('edit-ej'); });
+  $('#btn-edit-agenda').addEventListener('click',()=>openAgendaStep('edit-agenda'));
+
+  // ---------- lobby ----------
+  function goLobby(section){
+    if(!$('#view-lobby').classList.contains('active')) showView('view-lobby');
+    setTabbar(true);
+    $$('.lobby-section').forEach(s=>s.classList.toggle('active',s.dataset.section===section));
+    $$('.tab').forEach(t=>t.setAttribute('aria-current',String(t.dataset.tab===section)));
+    renderAll();
+  }
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>goLobby(t.dataset.tab)));
+
+  function renderGreet(){ $('#greet').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}); }
+  function renderPlan(){
+    const p=currentPlan(); if(!p) return;
+    $('#plan-summary').innerHTML=`
+      <div class="kv"><span>Nivel</span><b>${NIVEL_LABEL[p.nivel]}</b></div>
+      <div class="kv"><span>Duración</span><b>${p.duracion} min</b></div>
+      <div class="kv"><span>Foco</span><b>${FOCO_LABEL[p.foco]}</b></div>
+      <div class="kv"><span>Ejercicios elegidos</span><b>${(p.ejercicios||[]).length}</b></div>
+      <div class="kv"><span>Descanso entre ejercicios</span><b>${restFor(p)} s</b></div>`;
+  }
+  function renderAgendaSummary(){
+    const a=agenda(), p=currentPlan(), box=$('#horario-summary');
+    const days=DAY_ORDER.filter(d=>a[d]&&a[d].length);
+    if(!days.length||!p){ box.innerHTML='<p class="empty">Aún no tienes horario.</p>'; return; }
+    box.innerHTML=days.map(d=>`<div class="day-card" style="animation:none">
+      <div class="day-head"><b>${DAY_NAME[d]}</b></div>
+      ${a[d].map(x=>`<div class="kv" style="padding:6px 0;border:none"><span>${TYPE_ICON[x.tipo]} ${esc(actLabel(x))}</span><b>${x.hora} → ${x.tipo==='otra'?'—':addMin(x.hora,x.tipo==='entreno'?Number(p.duracion):stretchMin(x.ref))}</b></div>`).join('')}
+    </div>`).join('');
+  }
+
+  // tareas
+  function todayKey(prefix){ return prefix+new Date().toISOString().slice(0,10); }
+  const DEFAULT_HABITS=['Me he resistido a un antojo','He bebido suficiente agua','No he comido ultraprocesados'];
+  function getHabits(){
+    let list=ls_get(todayKey('breakinit_habits_'),null);
+    if(!list){ list=DEFAULT_HABITS.map(text=>({text,done:false})); ls_set(todayKey('breakinit_habits_'),list); }
+    return list;
+  }
+  function renderHabits(){
+    const list=getHabits(), box=$('#habit-list'); box.innerHTML='';
+    list.forEach((h,i)=>{
+      const row=document.createElement('label');
+      row.className='habit'+(h.done?' done':'');
+      row.innerHTML='<input type="checkbox"><span></span>';
+      row.querySelector('span').textContent=h.text;
+      const cb=row.querySelector('input'); cb.checked=!!h.done;
+      cb.addEventListener('change',()=>{ const cur=getHabits(); cur[i].done=cb.checked; ls_set(todayKey('breakinit_habits_'),cur); renderHabits(); });
+      box.appendChild(row);
+    });
+  }
+  $('#btn-add-habit').addEventListener('click',()=>{
+    const input=$('#new-habit-input'), text=input.value.trim(); if(!text) return;
+    const list=getHabits(); list.push({text,done:false});
+    ls_set(todayKey('breakinit_habits_'),list); input.value=''; renderHabits();
+  });
+  $('#new-habit-input').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#btn-add-habit').click(); });
+
+  // ---------- entreno ----------
+  $$('.seg button').forEach(b=>b.addEventListener('click',()=>{
+    const sub=b.dataset.sub;
+    $$('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    $('#sub-configurar').style.display = sub==='configurar'?'flex':'none';
+    $('#sub-entrenar').style.display = sub==='entrenar'?'flex':'none';
+    if(sub==='configurar') renderConfig();
+  }));
+  function renderConfig(){
+    const p=currentPlan(); if(!p) return;
+    $('#reps-list').innerHTML=selectedEx(p).map(e=>{
+      const r=getReps(e,p.nivel), rec=recReps(e,p.nivel), time=e.tipo==='time';
+      return `<div class="rep-row" data-id="${e.id}">
+        <div><b>${e.name}</b><small>Recomendado: ${rec} ${time?'segundos':'repeticiones'}</small></div>
+        <div class="stepper">
+          <button data-act="-" data-step="${time?5:1}" aria-label="Menos">−</button>
+          <output>${r} ${time?'seg':'reps'}</output>
+          <button data-act="+" data-step="${time?5:1}" aria-label="Más">+</button>
+        </div></div>`;
+    }).join('')||'<p class="empty">No tienes ejercicios elegidos. Pulsa "Cambiar ejercicios".</p>';
+  }
+  $('#reps-list').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-act]'); if(!btn) return;
+    const ex=EX_BY_ID[btn.closest('.rep-row').dataset.id], p=currentPlan(); if(!ex||!p) return;
+    const time=ex.tipo==='time';
+    const cur=getReps(ex,p.nivel), step=Number(btn.dataset.step);
+    const next=Math.min(time?120:60,Math.max(time?5:3,btn.dataset.act==='+'?cur+step:cur-step));
+    const ov=getOverrides(); ov[ex.id]=next; ls_set('breakinit_reps',ov);
+    currentRoutine=null; renderConfig();
+  });
+  $('#btn-reset-reps').addEventListener('click',()=>{ ls_del('breakinit_reps'); currentRoutine=null; renderConfig(); });
+  $('#btn-change-ej').addEventListener('click',()=>{ wizardMode='edit-ej'; const s=currentPlan(); if(s) Object.assign(planSel,s); openEjStep('edit-ej'); });
+
+  function renderTimer(){
+    const p=currentPlan(); if(!p) return;
+    $('#sessions-count').textContent=ls_get('breakinit_sessions',[]).length;
+    const today=DAY_ORDER[(new Date().getDay()+6)%7];
+    const acts=(agenda()[today]||[]);
+    $('#today-status').textContent = acts.length ? acts.map(a=>`${a.hora} ${actLabel(a)}`).join(' · ') : 'Nada programado';
+    const ent=acts.find(a=>a.tipo==='entreno');
+    let next='Sin entreno previsto hoy';
+    if(ent){
+      const now=new Date(), nowM=now.getHours()*60+now.getMinutes();
+      const [sh,sm]=ent.hora.split(':').map(Number), sM=sh*60+sm, eM=sM+Number(p.duracion);
+      if(nowM<sM) next=`Hoy a las ${ent.hora} · faltan ${fmtDiff(sM-nowM)}`;
+      else if(nowM<eM) next=`¡Es tu hora! ${ent.hora} → ${addMin(ent.hora,Number(p.duracion))}`;
+      else next=`Hoy era a las ${ent.hora}`;
+    }
+    $('#next-status').textContent=next;
+    if(!currentRoutine||!currentRoutine.length) currentRoutine=generateRoutine(p);
+    renderRoutine();
+  }
+  function renderRoutine(){
+    const p=currentPlan(); if(!p) return;
+    if(!currentRoutine||!currentRoutine.length){
+      $('#routine').innerHTML='<li class="empty">Elige al menos 2 ejercicios en "Configurar".</li>';
+      $('#routine-meta').textContent=''; $('#routine-time').textContent='—'; return;
+    }
+    $('#routine').innerHTML=currentRoutine.map(e=>`<li class="ex"><button class="ex-head" aria-expanded="false"><b>${e.name}</b><em>${getReps(e,p.nivel)}${e.tipo==='time'?' s':' reps'}</em></button><span class="ex-desc" hidden>${e.desc}</span></li>`).join('');
+    $('#routine-meta').textContent=`${currentRoutine.length} ejercicios · ${restFor(p)} s de descanso`;
+    $('#routine-time').textContent='≈ '+Math.round(routineSec(currentRoutine,p)/60)+' min';
+  }
+  $('#routine').addEventListener('click',e=>{
+    const h=e.target.closest('.ex-head'); if(!h) return;
+    const d=h.parentElement.querySelector('.ex-desc'); d.hidden=!d.hidden;
+    h.setAttribute('aria-expanded',String(!d.hidden));
+  });
+  $('#btn-reroll').addEventListener('click',()=>{ const p=currentPlan(); if(!p) return; currentRoutine=generateRoutine(p); renderRoutine(); });
+
+  // ---------- postura ----------
+  function renderStretch(){
+    const today=DAY_ORDER[(new Date().getDay()+6)%7];
+    const hoy=(agenda()[today]||[]).filter(a=>a.tipo==='postura');
+    $('#stretch-list').innerHTML=STRETCHES.map(s=>{
+      const prog=hoy.filter(a=>a.ref===s.id).map(a=>`Hoy a las ${a.hora}`).join(' · ');
+      return `<div class="stretch">
+        <div><b style="font-size:1.05rem">${s.name}</b><p class="sub" style="margin-top:4px">${s.desc}</p></div>
+        <ul>${s.items.map(i=>`<li>${i[0]}</li>`).join('')}</ul>
+        <span class="stretch-meta">≈ ${Math.ceil(stretchSec(s.items.length)/60)} min${prog?' · '+prog:''}</span>
+        <button class="btn" data-stretch="${s.id}">Empezar</button>
+      </div>`;}).join('');
+  }
+  $('#stretch-list').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-stretch]'); if(!b) return;
+    const s=STRETCH_BY_ID[b.dataset.stretch]; if(!s) return;
+    startSession({kind:'postura',restLabel:'Cambio de postura',rest:8,
+      items:s.items.map(i=>({name:i[0],desc:i[1],sec:30}))});
+  });
+
+  // ---------- run engine ----------
+  let steps=[],si=0,left=0,paused=false,pausedMs=0,phaseEndAt=0,tickId=null,totalSec=0,session=null,running=false;
+  let soundOn=ls_get('breakinit_sound',true);
+  let audioCtx=null, wakeLock=null;
+  function beep(freq,dur){
+    if(!soundOn) return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.18,audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+      o.start(); o.stop(audioCtx.currentTime+dur);
+    }catch(e){}
+  }
+  function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+  async function keepAwake(on){
+    try{
+      if(on && 'wakeLock' in navigator){ wakeLock=await navigator.wakeLock.request('screen'); }
+      else if(!on && wakeLock){ await wakeLock.release(); wakeLock=null; }
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange',()=>{ if(running && document.visibilityState==='visible') keepAwake(true); });
+
+  function beginPhase(){ left=steps[si].sec; phaseEndAt=Date.now()+left*1000; }
+  function startSession(o){
+    steps=[{type:'prep',name:'Prepárate',desc:'Respira y colócate. Ya casi.',sec:PREP}];
+    o.items.forEach((it,i)=>{
+      steps.push({type:'work',name:it.name,desc:it.desc,sec:it.sec});
+      if(i<o.items.length-1) steps.push({type:'rest',name:o.restLabel||'Descanso',desc:'Siguiente: '+o.items[i+1].name,sec:o.rest});
+    });
+    session={kind:o.kind,count:o.items.length};
+    totalSec=steps.reduce((a,s)=>a+s.sec,0);
+    si=0; paused=false; running=true;
+    beginPhase();
+    $('#btn-run-pause').textContent='Pausa';
+    setTabbar(false);
+    showView('view-run');
+    renderRun();
+    beep(660,.15); vibrate(60);
+    keepAwake(true);
+    clearInterval(tickId); tickId=setInterval(tick,250);
+  }
+  function startEntreno(){
+    const p=currentPlan(); if(!p) return;
+    if(!currentRoutine||!currentRoutine.length) currentRoutine=generateRoutine(p);
+    if(!currentRoutine.length){ alert('Elige al menos 2 ejercicios en Configurar.'); return; }
+    startSession({kind:'entreno',restLabel:'Descanso',rest:restFor(p),
+      items:currentRoutine.map(e=>({name:e.name,desc:e.desc,sec:workSec(e,p.nivel)}))});
+  }
+  function tick(){
+    if(!running||paused) return;
+    const ms=phaseEndAt-Date.now();
+    const nl=Math.max(0,Math.ceil(ms/1000));
+    if(nl!==left){ if(nl>0&&nl<=3) beep(880,.1); left=nl; }
+    if(ms<=0){ advance(); return; }
+    renderRun();
+  }
+  function advance(){
+    si++;
+    if(si>=steps.length){ finish(); return; }
+    beginPhase();
+    if(steps[si].type==='work'){ beep(990,.25); vibrate(180); } else { beep(520,.25); vibrate([80,60,80]); }
+    renderRun();
+  }
+  function renderRun(){
+    const s=steps[si]; if(!s) return;
+    const before=steps.slice(0,si).reduce((a,x)=>a+x.sec,0);
+    const cur=paused?(s.sec-pausedMs/1000):left;
+    $('#run-bar-fill').style.width=Math.min(100,(before+(s.sec-cur))/totalSec*100).toFixed(1)+'%';
+    const word=session&&session.kind==='postura'?'Postura':'Ejercicio';
+    const exTotal=steps.filter(x=>x.type==='work').length;
+    const exNow=steps.slice(0,si+1).filter(x=>x.type==='work').length;
+    $('#run-prog').textContent = s.type==='prep'?'Calentamiento':`${word} ${exNow} de ${exTotal}`;
+    $('#ring').className='ring '+s.type;
+    $('#ring-prog').style.strokeDashoffset=RING_C*(1-cur/s.sec);
+    const shown=paused?Math.ceil(pausedMs/1000):left;
+    $('#run-clock').textContent=shown;
+    $('#run-phase').textContent = paused?'En pausa':(s.type==='prep'?'Calentamiento':s.type==='work'?'¡Dale!':'Descansa');
+    $('#run-name').textContent=s.name;
+    $('#run-desc').textContent=s.desc;
+    const nxt=steps.slice(si+1).find(x=>x.type==='work');
+    $('#run-next').textContent = nxt ? nxt.name : 'Fin de la rutina';
+    $('#btn-run-sound').textContent = soundOn?'🔊':'🔇';
+  }
+  $('#btn-run-pause').addEventListener('click',()=>{
+    if(!paused){ pausedMs=Math.max(0,phaseEndAt-Date.now()); paused=true; }
+    else { phaseEndAt=Date.now()+pausedMs; paused=false; }
+    $('#btn-run-pause').textContent = paused?'Reanudar':'Pausa';
+    renderRun();
+  });
+  $('#btn-run-skip').addEventListener('click',()=>{ paused=false; $('#btn-run-pause').textContent='Pausa'; advance(); });
+  function endRun(){ running=false; clearInterval(tickId); keepAwake(false); }
+  $('#btn-run-exit').addEventListener('click',()=>{
+    if(confirm('¿Salir? Se perderá el progreso de esta sesión.')){ endRun(); goLobby(session&&session.kind==='postura'?'postura':'entreno'); }
+  });
+  $('#btn-run-sound').addEventListener('click',()=>{ soundOn=!soundOn; ls_set('breakinit_sound',soundOn); renderRun(); });
+  function finish(){
+    endRun();
+    beep(1040,.4); vibrate([200,100,200]);
+    const mins=Math.max(1,Math.round(totalSec/60));
+    const sess=ls_get('breakinit_sessions',[]);
+    sess.push({fecha:new Date().toISOString().slice(0,10),tipo:session.kind,ejercicios:session.count,minutos:mins});
+    ls_set('breakinit_sessions',sess);
+    $('#done-stats').textContent=`${session.count} ${session.kind==='postura'?'posturas':'ejercicios'} · ${mins} min`;
+    showView('view-done');
+  }
+  $('#btn-romper').addEventListener('click',startEntreno);
+  $('#btn-done-back').addEventListener('click',()=>goLobby(session&&session.kind==='postura'?'postura':'entreno'));
+
+  // ---------- render all ----------
+  function renderAll(){ renderGreet(); renderPlan(); renderAgendaSummary(); renderHabits(); renderTimer(); renderStretch(); }
+
+  // ---------- boot: splash siempre, luego lobby si ya está configurado ----------
+  $$('.health').forEach(el=>el.textContent=HEALTH);
+  showView('view-splash');
+})();
+</script>
+</body>
+</html>
